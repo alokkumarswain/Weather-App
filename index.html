@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alok Sky Pulse Weather - Premium Meteorological Studio</title>
+  <meta name="description" content="A state-of-the-art live weather application featuring real-time meteorological metrics, rain status, wind radar simulation, interactive soundscapes, and 7-day forecast.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Fullscreen Particle Animation Canvas -->
+  <canvas id="weather-canvas"></canvas>
+
+  <!-- Main Application Container -->
+  <div class="app-container">
+
+    <!-- Top Navigation Header -->
+    <header class="header-bar">
+      <div class="brand-logo">
+        <img src="alok_skypulse_logo.jpg" alt="Alok Sky Pulse 3D Logo" class="brand-3d-logo">
+        <span class="brand-text">Alok Sky Pulse</span>
+      </div>
+
+      <!-- City Search Bar with Auto-suggest -->
+      <div class="search-container">
+        <div class="search-input-group">
+          <input type="text" id="city-input" class="search-input" placeholder="Search city worldwide (e.g. London, Tokyo, New York)..." autocomplete="off">
+          <button id="search-btn" class="search-btn" title="Search">🔍</button>
+          <button id="gps-btn" class="gps-btn" title="Use My Location">📍</button>
+        </div>
+        <div id="suggest-dropdown" class="suggest-dropdown"></div>
+      </div>
+
+      <!-- Header Action Controls -->
+      <div class="header-actions">
+        <!-- °C / °F Unit Toggle -->
+        <div class="unit-toggle">
+          <button id="unit-c" class="unit-btn active">°C</button>
+          <button id="unit-f" class="unit-btn">°F</button>
+        </div>
+
+        <!-- Favorites Drawer Trigger -->
+        <button id="fav-drawer-btn" class="icon-action-btn">
+          <span>⭐</span>
+          <span>Saved</span>
+        </button>
+
+        <!-- Live Refresh Button -->
+        <button id="refresh-btn" class="icon-action-btn" title="Refresh Live Weather">
+          <span id="refresh-icon">🔄</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+
+      <!-- Left Column: Hero Main Weather Panel -->
+      <section class="hero-card">
+        <div class="hero-top-info">
+          <div>
+            <h1 class="location-title" id="loc-name">London</h1>
+            <p class="date-time" id="loc-date-time">Loading local time...</p>
+          </div>
+          <!-- Is Raining Badge -->
+          <div id="rain-status-badge" class="rain-badge not-raining">
+            <span id="rain-badge-icon">☀️</span>
+            <span id="rain-badge-text">NOT RAINING</span>
+          </div>
+        </div>
+
+        <div class="hero-main-temp">
+          <span class="weather-icon-large" id="hero-icon">🌤️</span>
+          <div>
+            <span class="temp-number" id="hero-temp">18</span>
+            <span class="temp-degree" id="hero-unit">°C</span>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="condition-summary" id="hero-condition">Partly Cloudy</h2>
+          <div class="feels-like-range">
+            <span>Feels like <strong id="hero-feels">17°C</strong></span>
+            <span>•</span>
+            <span>H: <strong id="hero-max">22°C</strong>  L: <strong id="hero-min">14°C</strong></span>
+          </div>
+        </div>
+
+        <!-- Quick Summary Metrics Strip -->
+        <div class="hero-metrics-strip">
+          <div class="strip-item">
+            <span class="strip-label">Rain Volume</span>
+            <span class="strip-value" id="strip-rain-vol">0.0 mm/h</span>
+          </div>
+          <div class="strip-item">
+            <span class="strip-label">Rain Chance</span>
+            <span class="strip-value" id="strip-rain-prob">10%</span>
+          </div>
+          <div class="strip-item">
+            <span class="strip-label">Cloud Cover</span>
+            <span class="strip-value" id="strip-cloud">20%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Vital Weather Metrics Cards -->
+      <section class="metrics-grid">
+
+        <!-- Card 1: Humidity & Dew Point -->
+        <div class="metric-card">
+          <div class="card-header">
+            <span>HUMIDITY</span>
+            <span class="card-icon">💧</span>
+          </div>
+          <div class="card-value" id="metric-humidity">55%</div>
+          <div class="progress-bar-bg">
+            <div id="humidity-bar" class="progress-bar-fill" style="width: 55%;"></div>
+          </div>
+          <div class="card-subtext" id="metric-dewpoint">Dew point is 11°C right now</div>
+        </div>
+
+        <!-- Card 2: Wind Speed & Compass Direction -->
+        <div class="metric-card">
+          <div class="card-header">
+            <span>WIND & GUSTS</span>
+            <span class="card-icon">💨</span>
+          </div>
+          <div class="compass-container">
+            <div class="compass-wheel">
+              <div id="compass-arrow" class="compass-arrow">⬆</div>
+            </div>
+            <div>
+              <div class="card-value" id="metric-wind-speed">16 km/h</div>
+              <div class="card-subtext" id="metric-wind-gust">Gusts up to 24 km/h</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: UV Index & Sun Timeline -->
+        <div class="metric-card">
+          <div class="card-header">
+            <span>UV INDEX</span>
+            <span class="card-icon">☀️</span>
+          </div>
+          <div class="card-value" id="metric-uv-score">5.4</div>
+          <div class="progress-bar-bg">
+            <div id="uv-bar" class="progress-bar-fill" style="width: 54%; background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);"></div>
+          </div>
+          <div class="card-subtext" id="metric-uv-status">Moderate UV risk • Wear sunscreen</div>
+        </div>
+
+        <!-- Card 4: Air Quality Index (AQI) -->
+        <div class="metric-card">
+          <div class="card-header">
+            <span>AIR QUALITY (AQI)</span>
+            <span class="card-icon">🍃</span>
+          </div>
+          <div class="card-value" id="metric-aqi-score">38</div>
+          <div class="progress-bar-bg">
+            <div id="aqi-bar" class="progress-bar-fill" style="width: 25%; background: #10b981;"></div>
+          </div>
+          <div class="card-subtext" id="metric-aqi-status">Good • Clean air quality</div>
+        </div>
+
+        <!-- Card 5: Visibility & Pressure -->
+        <div class="metric-card">
+          <div class="card-header">
+            <span>VISIBILITY & PRESSURE</span>
+            <span class="card-icon">👁️</span>
+          </div>
+          <div class="card-value" id="metric-visibility">10.0 km</div>
+          <div class="card-subtext" id="metric-pressure">Barometric: 1014 hPa (Steady)</div>
+        </div>
+
+        <!-- Card 6: Sunrise & Sunset Solar Arc -->
+        <div class="metric-card">
+          <div class="card-header">
+            <span>SOLAR CYCLE</span>
+            <span class="card-icon">🌅</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.95rem;">
+            <div>🌅 <span id="metric-sunrise">05:45 AM</span></div>
+            <div>🌇 <span id="metric-sunset">08:30 PM</span></div>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="solar-bar" class="progress-bar-fill" style="width: 65%; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
+          </div>
+          <div class="card-subtext" id="metric-daylight-status">Daylight progress: 65%</div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Hourly Forecast Scrollable Carousel -->
+    <section class="section-card">
+      <div class="section-title">
+        <span>⏰ 24-HOUR HOURLY FORECAST</span>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">Scroll right ➔</span>
+      </div>
+      <div id="hourly-scroll-container" class="hourly-scroll">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- 7-Day Forecast Grid Section -->
+    <section class="section-card">
+      <div class="section-title">
+        <span>📅 7-DAY EXTENDED FORECAST</span>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">Click any day for details</span>
+      </div>
+      <div id="daily-grid-container" class="daily-grid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- Interactive Radar & Soundscapes Row -->
+    <section class="interactive-row">
+
+      <!-- Simulated Precipitation Radar Sweep Canvas -->
+      <div class="section-card" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="section-title">
+          <span>📡 WEATHER RADAR & PRECIPITATION SWEEP</span>
+        </div>
+        <div class="radar-box">
+          <canvas id="radar-canvas"></canvas>
+          <div class="radar-overlay-tag">LIVE SWEEP • PRECIPITATION VECTOR</div>
+        </div>
+      </div>
+
+      <!-- Procedural Ambient Soundscapes Player -->
+      <div class="section-card" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="section-title">
+          <span>🔊 ATMOSPHERIC SOUNDSCAPES</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">
+          Immerse yourself with procedural audio synthesized directly using Web Audio API.
+        </p>
+
+        <div class="sound-controls">
+          <!-- Rain Sound -->
+          <div class="sound-card" id="sound-card-rain">
+            <div class="sound-info">
+              <span>🌧️</span>
+              <span>Rain Ambient</span>
+            </div>
+            <button id="btn-sound-rain" class="sound-toggle-btn">▶</button>
+          </div>
+
+          <!-- Wind Sound -->
+          <div class="sound-card" id="sound-card-wind">
+            <div class="sound-info">
+              <span>💨</span>
+              <span>Wind Gusts</span>
+            </div>
+            <button id="btn-sound-wind" class="sound-toggle-btn">▶</button>
+          </div>
+
+          <!-- Thunder Sound -->
+          <div class="sound-card" id="sound-card-thunder">
+            <div class="sound-info">
+              <span>🌩️</span>
+              <span>Thunder Rumble</span>
+            </div>
+            <button id="btn-sound-thunder" class="sound-toggle-btn">⚡</button>
+          </div>
+
+          <!-- Birds Sound -->
+          <div class="sound-card" id="sound-card-birds">
+            <div class="sound-info">
+              <span>🐦</span>
+              <span>Nature Birds</span>
+            </div>
+            <button id="btn-sound-birds" class="sound-toggle-btn">▶</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- Favorites Drawer Sidebar -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="favorites-drawer" class="favorites-drawer">
+    <div class="drawer-header">
+      <h2>⭐ Saved Cities</h2>
+      <button id="close-drawer-btn" class="close-drawer-btn">✕</button>
+    </div>
+    <div id="fav-list-container" style="display: flex; flex-direction: column; gap: 12px;">
+      <!-- Saved cities rendered here -->
+    </div>
+    <button id="add-current-fav-btn" class="icon-action-btn" style="margin-top: auto; justify-content: center; background: var(--primary-accent); color: #fff;">
+      + Save Current City
+    </button>
+  </aside>
+
+  <!-- Load Modules -->
+  <script src="soundscapes.js"></script>
+  <script src="weather-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
